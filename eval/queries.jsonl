@@ -1,0 +1,40 @@
+{"qid":"d1","kind":"exact","query":"Gigastone 512GB Micro SD Card"}
+{"qid":"d2","kind":"exact","query":"Apple MFi iPhone Charger"}
+{"qid":"d3","kind":"exact","query":"TEAMGROUP Elite 128GB"}
+{"qid":"d4","kind":"exact","query":"diamond cup grinding wheel"}
+{"qid":"d5","kind":"exact","query":"yoga mat"}
+{"qid":"d6","kind":"exact","query":"coffee maker"}
+{"qid":"d7","kind":"exact","query":"USB C to Lightning Cable"}
+{"qid":"d8","kind":"semantic","query":"something to keep drinks warm"}
+{"qid":"d9","kind":"semantic","query":"protect a phone from drops"}
+{"qid":"d10","kind":"semantic","query":"organize a messy desk"}
+{"qid":"d11","kind":"semantic","query":"block noise while sleeping"}
+{"qid":"d12","kind":"semantic","query":"carry water on a hike"}
+{"qid":"d13","kind":"semantic","query":"clean pet hair from furniture"}
+{"qid":"d14","kind":"semantic","query":"gift for a beginner painter"}
+{"qid":"d15","kind":"german","query":"kabellose Kopfhörer"}
+{"qid":"d16","kind":"german","query":"Tasche für Laptop"}
+{"qid":"d17","kind":"german","query":"Kaffeemaschine"}
+{"qid":"d18","kind":"german","query":"Schutz für mein Handy"}
+{"qid":"d19","kind":"german","query":"Schuhe zum Laufen"}
+{"qid":"d20","kind":"german","query":"Speicherkarte für Kamera"}
+{"qid":"d21","kind":"model","query":"512 GB micro SD"}
+{"qid":"d22","kind":"model","query":"iPhone 13 case"}
+{"qid":"d23","kind":"model","query":"Galaxy S22"}
+{"qid":"d24","kind":"model","query":"8GB CF"}
+{"qid":"d25","kind":"model","query":"128 GB UHS-I"}
+{"qid":"d26","kind":"model","query":"USB C 65W"}
+{"qid":"d27","kind":"constraints","query":"headphones","min_stars":4,"max_price":50}
+{"qid":"d28","kind":"constraints","query":"charger","min_reviews":100,"min_stars":4}
+{"qid":"d29","kind":"constraints","query":"coffee","bestseller":true,"max_price":100}
+{"qid":"d30","kind":"constraints","query":"grinding","category":"Abrasive & Finishing Products","min_reviews":5}
+{"qid":"d31","kind":"constraints","query":"shoes","min_price":25,"max_price":80}
+{"qid":"d32","kind":"constraints","query":"cable","min_reviews":200,"max_price":20}
+{"qid":"d33","kind":"typo","query":"hedphones"}
+{"qid":"d34","kind":"typo","query":"cofee maker"}
+{"qid":"d35","kind":"typo","query":"wirless mouse"}
+{"qid":"d36","kind":"typo","query":"samsng galaxy"}
+{"qid":"d37","kind":"typo","query":"laptp stand"}
+{"qid":"d38","kind":"empty","query":"laptop","min_reviews":999999999}
+{"qid":"d39","kind":"empty","query":"charger","category":"Absent category"}
+{"qid":"d40","kind":"empty","query":"yoga","max_price":0}

@@ -1,0 +1,7 @@
+{
+  "structured_arguments": true,
+  "no_filter_violations": true,
+  "valid_citations": true,
+  "unsupported_claims_blocked": true,
+  "multi_turn": true
+}

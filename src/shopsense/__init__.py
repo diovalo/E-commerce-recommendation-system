@@ -1,0 +1,1 @@
+"""ShopSense catalog and retrieval."""

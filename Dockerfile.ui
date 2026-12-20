@@ -1,0 +1,6 @@
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements*.txt ./
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir -r requirements-ml.txt
+COPY . .
+CMD ["python","-m","streamlit","run","app.py","--server.address=0.0.0.0","--server.port=8501"]

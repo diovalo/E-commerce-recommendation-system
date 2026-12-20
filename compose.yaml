@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports: ["127.0.0.1:${SHOPSENSE_API_PORT:-8000}:8000"]
+    environment: &public
+      GROQ_API_KEY:
+      GROQ_MODEL:
+      SHOPSENSE_MODE: public
+      SHOPSENSE_QUOTA_DB: /quota/budget.sqlite3
+    volumes: &resources ["./.local:/app/.local:ro", "budget:/quota"]
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    ports: ["127.0.0.1:${SHOPSENSE_UI_PORT:-8501}:8501"]
+    environment: *public
+    volumes: *resources
+volumes:
+  budget:

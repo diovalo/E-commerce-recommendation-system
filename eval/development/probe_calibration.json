@@ -1,0 +1,19 @@
+{
+  "revision": "44db0469915478b0",
+  "cleaner": "units",
+  "methods": {
+    "dense": {
+      "threshold": 0.9509142637252808,
+      "positive_count": 12,
+      "negative_count": 6,
+      "training_balanced_accuracy": 1.0
+    },
+    "hybrid": {
+      "threshold": 0.9509142637252808,
+      "positive_count": 12,
+      "negative_count": 6,
+      "training_balanced_accuracy": 1.0
+    }
+  },
+  "purpose": "Exact-title and impossible-intent probes only. No human grades."
+}

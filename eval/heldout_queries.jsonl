@@ -1,0 +1,10 @@
+{"qid":"h1","kind":"exact","query":"diamond grinder disc"}
+{"qid":"h2","kind":"semantic","query":"avoid slipping in the shower"}
+{"qid":"h3","kind":"semantic","query":"read in bed at night"}
+{"qid":"h4","kind":"german","query":"Tastatur für den Computer"}
+{"qid":"h5","kind":"german","query":"Rucksack zum Wandern"}
+{"qid":"h6","kind":"model","query":"256GB SDXC"}
+{"qid":"h7","kind":"model","query":"iPhone 14 Pro"}
+{"qid":"h8","kind":"constraints","query":"mouse","max_price":30,"min_stars":4}
+{"qid":"h9","kind":"typo","query":"chargre"}
+{"qid":"h10","kind":"empty","query":"tablet","min_price":9999999}
