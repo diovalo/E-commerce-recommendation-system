@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest
+fastapi
+mcp>=1.12,<2
+httpx

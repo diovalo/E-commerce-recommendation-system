@@ -1,0 +1,12 @@
+{
+  "constraints": true,
+  "filter_violations": 0,
+  "citations": true,
+  "no_shipping_promise": true,
+  "multi_turn": true,
+  "trace": [
+    "search_products (0)",
+    "search_products (20)",
+    "compare_products (2)"
+  ]
+}

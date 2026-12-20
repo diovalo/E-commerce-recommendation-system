@@ -1,0 +1,9 @@
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt requirements-ci.txt ./
+RUN pip install --no-cache-dir -r requirements-ci.txt
+COPY *.py ./
+COPY src src
+COPY eval eval
+COPY tests tests
+CMD ["python","-m","pytest","-q","--ignore=tests/test_index.py"]

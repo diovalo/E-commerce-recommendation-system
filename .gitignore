@@ -4,3 +4,16 @@ data/*.json
 __pycache__/
 .ipynb_checkpoints/
 _smoke_test.py
+.env
+.env.*
+!.env.example
+.venv/
+.local/
+.pytest_cache/
+*.log
+.streamlit/secrets.toml
+*.pem
+*.key
+*.sqlite3*
+*.safetensors
+.ruff_cache/
