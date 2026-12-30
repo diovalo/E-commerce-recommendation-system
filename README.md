@@ -20,6 +20,12 @@ sample. Prices and availability may have changed.
 
 The demo uses the full local setup. The lightweight Streamlit deployment supports BM25 and precomputed recommendations. German dense search requires a local E5 index, and the assistant requires a configured Groq key.
 
+## Design decisions
+
+- **Enforce filters before selecting results.** A listing outside the requested budget or rating range cannot displace an eligible match, even if its title closely matches the query.
+- **Separate storage from ranking.** ChromaDB stores embeddings and metadata. Exact search over a memory-mapped NumPy export gives a reproducible ranking for this catalog size.
+- **Build citations from product records.** The language model can select tools, while local code supplies product identifiers and prices from the retrieved listings.
+
 ## Release notes
 
 ChromaDB persists the E5 embeddings and metadata. NumPy performs exact runtime retrieval over eligible vectors in a memory-mapped export. The reported dense and hybrid timings measure this path. No ANN performance claim is made.
@@ -82,8 +88,7 @@ Docker Compose binds the dashboard to loopback port 8501 and the API to 8000.
 
 ## Reading guide
 
-- [Project scope](PROJECT_SPEC.md) and [verification checklist](PROGRESS.md)
-- [Implementation walkthrough](IMPLEMENTATION_GUIDE.md) and [interview questions](INTERVIEW_PREPARATION.md)
+- [Implementation walkthrough](IMPLEMENTATION_GUIDE.md)
 - [Architecture and MCP configuration](docs/architecture.md)
 - [Evaluation protocol](docs/evaluation.md) and [measured local results](eval/results/benchmark.md)
 - [Troubleshooting](docs/troubleshooting.md)
