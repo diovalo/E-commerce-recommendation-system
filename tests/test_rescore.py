@@ -25,9 +25,9 @@ def test_ai_pool_and_published_metrics(monkeypatch):
     assert len(labels) == 15
     assert sum(cases[q]["kind"] == "german" for q in labels) == 4
     assert Counter(g for grades in labels.values() for g in grades.values()) == {
-        0: 338,
-        1: 34,
-        2: 105,
+        0: 350,
+        1: 28,
+        2: 99,
     }
     rankings = json.loads((rescore.OUT / "rankings.json").read_text())
     with (rescore.OUT / "pool.csv").open() as stream:

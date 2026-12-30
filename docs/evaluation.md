@@ -12,16 +12,16 @@ Lexical indexes and Word2Vec include preprocessing in build time. Storage uses p
 
 ## AI-assisted development assessment
 
-The published grades in [judgments.csv](../eval/judgments.csv) were assigned by an AI assistant using listing titles and catalog attributes. No independent human review was performed. The 15 queries were selected for intent coverage before scoring. The pool joins the top ten from each of 11 method and cleaner combinations, deduplicated by query and ASIN. Candidates were reviewed in ASIN order. The 477 pairs comprise 105 strong matches (2), 34 partial matches (1) and 338 misses (0).
+The published grades in [judgments.csv](../eval/judgments.csv) were assigned by an AI assistant using listing titles and catalog attributes. No independent human review was performed. The 15 queries were selected for intent coverage before scoring. The pool joins the top ten from each of 11 method and cleaner combinations, deduplicated by query and ASIN. Candidates were reviewed in ASIN order. The 477 pairs comprise 99 strong matches (2), 28 partial matches (1) and 350 misses (0). A second AI review changed 20 grades before rescoring the same rankings. A bundle that includes the requested item alongside a different primary product earns partial credit.
 
 | Intent | Query IDs | Grading boundary |
 | --- | --- | --- |
-| Exact | d1, d4, d7 | Require the named product and explicit specifications. A missing brand, unconfirmed cup shape or adapter with limited function can earn partial credit. Conflicting capacities or cable ends score zero. |
-| Semantic | d8, d11, d13 | Assess suitability for keeping drinks warm, blocking noise during sleep or removing fur from furniture. Noise masking is partial. Grooming tools and floor-only robots miss the furniture request. |
+| Exact | d1, d4, d7 | Require the named product and explicit specifications. An unspecified brand or unconfirmed wheel shape can earn partial credit. A flat disc, wrong capacity, adapter or cable without both required connectors scores zero. |
+| Semantic | d8, d11, d13 | Assess suitability for keeping drinks warm, blocking noise during sleep or removing fur from furniture. Insulated mugs and carafes earn full credit, insulated single-use cups earn partial credit and ordinary cups score zero. Adult sleep plugs earn full credit. Masking and general hearing protection earn partial credit. Infant-only products score zero. Grooming tools and floor-only robots miss the furniture request. |
 | German | d15, d16, d17, d20 | Require wireless headphones, laptop bags, coffee machines or camera memory cards respectively. Laptop backpacks count. A model kit of an espresso machine scores zero. |
 | Model or capacity | d21, d22 | Require a 512 GB microSD or case for the base iPhone 13. Other capacities and Pro-only cases do not qualify. |
 | Filtered | d27, d32 | Check headphones against price and stars, cables against price and review count. All 46 candidates met their metadata filters. Accessories can still miss the requested product. |
-| Typo | d35 | Interpret *wirless mouse* as wireless mouse. Require evidence of wireless operation. A bundle including one qualifies. |
+| Typo | d35 | Interpret *wirless mouse* as wireless mouse. Require evidence of wireless operation. Keyboard bundles that include one earn partial credit. |
 
 The default results use the units cleaner. Scores are macro means, so a large pool has the same weight as a small one. Precision divides the count of grades 1 or 2 by ten, counting unfilled slots as misses. MRR uses the reciprocal rank of the first such product, or zero. The README uses `mrr10_all` and `precision10` over all 15 graded queries. For d15 no listing establishes the required wireless headphone capability. Its ideal gain and positive count are zero. The original `ndcg10`, `pooled_recall10` and `mrr10` columns retain the project's positive-pool convention (14 queries). nDCG discounts gain (2^grade − 1) by log2(rank + 1). Recall covers only known positives in the pool. Missing positives elsewhere in the catalog cannot be measured here.
 

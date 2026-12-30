@@ -26,13 +26,15 @@ The demo uses the full local setup. The lightweight local installation supports 
 
 | Search method | Precision@10 | MRR@10 | nDCG@10 | Pooled recall@10 |
 | --- | ---: | ---: | ---: | ---: |
-| TF-IDF | 0.300 | 0.528 | 0.404 | 0.310 |
-| Word2Vec | 0.247 | 0.309 | 0.266 | 0.192 |
-| BM25 | 0.313 | 0.594 | 0.467 | 0.399 |
-| Dense E5 | **0.520** | 0.644 | 0.686 | **0.735** |
-| Hybrid | 0.480 | **0.728** | **0.741** | 0.669 |
+| TF-IDF | 0.280 | 0.528 | 0.408 | 0.319 |
+| Word2Vec | 0.247 | 0.309 | 0.264 | 0.199 |
+| BM25 | 0.300 | 0.594 | 0.471 | 0.419 |
+| Dense E5 | 0.487 | 0.611 | 0.685 | 0.761 |
+| Hybrid | 0.447 | 0.728 | 0.753 | 0.688 |
 
-Hybrid ranked relevant items earlier on average. Dense E5 returned more relevant items in its top ten. For *kabellose Kopfhörer* (wireless headphones), none of the pooled listings established a wireless headphone match. Precision and MRR count that miss across all 15 queries. nDCG and pooled recall use the 14 queries with at least one relevant candidate.
+Hybrid scored 0.753 on nDCG@10, ahead of BM25 at 0.471. The sample is too small to establish a reliable advantage over dense E5. E5 retrieved the largest share of known relevant products.
+
+On the three German queries with relevant candidates, E5 scored 0.711 on nDCG@10, hybrid 0.538 and BM25 0.106. This early result suggests multilingual embeddings help match German requests to English listings. For *kabellose Kopfhörer* (wireless headphones), none of the pooled listings established a wireless headphone match. Precision and MRR count that miss across all 15 queries. nDCG and pooled recall use the 14 queries with at least one relevant candidate.
 
 These scores use the default cleaning configuration and saved rankings. [Grading protocol](docs/evaluation.md) · [Per-query results](eval/development/quality_by_query.csv) · [All configurations](eval/development/benchmark.md)
 
