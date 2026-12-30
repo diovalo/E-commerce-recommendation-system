@@ -6,7 +6,6 @@
 data/amazon*
 *.log
 .pytest_cache
-eval/judgments.csv
 eval/heldout_queries.jsonl
 eval/results
 .ruff_cache

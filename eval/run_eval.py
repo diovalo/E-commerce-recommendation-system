@@ -17,7 +17,7 @@ from src.shopsense.index import ROOT, version
 from src.shopsense.search import METHODS, Engine, Query
 
 from .constraints import satisfies
-from .metrics import metrics
+from .rescore import publish
 
 BASE = Path("eval")
 OUT = BASE / "development"
@@ -43,22 +43,22 @@ def schedule(cases, repeats, seed):
             yield rep, case
 
 
-def run(methods=METHODS, *, repeats=3, warmups=2, seed=42):
+def run(methods=METHODS, *, repeats=3, warmups=2, seed=42, human=False):
     if repeats < 1 or warmups < 1:
         raise ValueError("Positive counts required")
     OUT.mkdir(exist_ok=True, parents=True)
     samples = []
     cases = queries("queries") + queries("no_match")
-    metadata = dict(
-        python=platform.python_version(),
-        platform=platform.platform(),
-        cpu=platform.processor(),
-        architecture=platform.machine(),
-        logical_processors=os.cpu_count(),
-        repeats=repeats,
-        warmups=warmups,
-        seed=seed,
-        versions={
+    metadata = {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "cpu": platform.processor(),
+        "architecture": platform.machine(),
+        "logical_processors": os.cpu_count(),
+        "repeats": repeats,
+        "warmups": warmups,
+        "seed": seed,
+        "versions": {
             k: package_version(k)
             for k in (
                 "numpy",
@@ -71,14 +71,13 @@ def run(methods=METHODS, *, repeats=3, warmups=2, seed=42):
                 "chromadb",
             )
         },
-        calibration=bool(os.getenv("SHOPSENSE_CALIBRATION")),
-        index=version(),
-    )
+        "calibration": bool(os.getenv("SHOPSENSE_CALIBRATION")),
+        "index": version(),
+    }
     ROOT.mkdir(exist_ok=True)
     records = []
     pool = {}
     rankings = {}
-    labels = pd.read_csv(BASE / "judgments.csv", dtype={"asin": str})
     for cleaner in ("units", "original", "digits"):
         engine = Engine(mode=cleaner)
         costs = {}
@@ -128,62 +127,35 @@ def run(methods=METHODS, *, repeats=3, warmups=2, seed=42):
                     count = sum(not satisfies(r, q) for r in rows)
                     violations += count
                     samples.append(
-                        dict(
-                            method=method,
-                            cleaner=cleaner,
-                            kind=case["kind"],
-                            qid=qid,
-                            repeat=rep,
-                            ms=elapsed[-1],
-                            violations=count,
-                            empty=int(not rows),
-                        )
+                        {
+                            "method": method,
+                            "cleaner": cleaner,
+                            "kind": case["kind"],
+                            "qid": qid,
+                            "repeat": rep,
+                            "ms": elapsed[-1],
+                            "violations": count,
+                            "empty": int(not rows),
+                        }
                     )
                     pool.setdefault(qid, set()).update(ids)
                     rankings[(qid, method, cleaner)] = ids
                 seconds, storage = costs[method]
                 records.append(
-                    dict(
-                        split=split,
-                        method=method,
-                        cleaner=cleaner,
-                        n=len(cases),
-                        p50_ms=round(float(np.median(elapsed)), 3),
-                        p95_ms=round(float(np.percentile(elapsed, 95)), 3),
-                        build_s=round(seconds, 3),
-                        bytes=storage,
-                        violations=violations,
-                    )
+                    {
+                        "split": split,
+                        "method": method,
+                        "cleaner": cleaner,
+                        "n": len(cases),
+                        "p50_ms": round(float(np.median(elapsed)), 3),
+                        "p95_ms": round(float(np.percentile(elapsed, 95)), 3),
+                        "build_s": round(seconds, 3),
+                        "bytes": storage,
+                        "violations": violations,
+                    }
                 )
                 print(records[-1], flush=True)
-    pd.DataFrame(
-        [(q, a) for q, ids in pool.items() for a in sorted(ids)],
-        columns=["qid", "asin"],
-    ).to_csv(OUT / "pool.csv", index=False)
-    (OUT / "rankings.json").write_text(
-        json.dumps({"|".join(k): v for k, v in rankings.items()})
-    )
-    for row in records:
-        values = []
-        for case in cases:
-            qid = case["qid"]
-            grades = labels[labels.qid == qid].set_index("asin").grade.to_dict()
-            if pool[qid] and pool[qid] <= grades.keys():
-                result = metrics(
-                    rankings[qid, row["method"], row["cleaner"]],
-                    {a: grades[a] for a in pool[qid]},
-                )
-                if result:
-                    values.append(result)
-        row["labelled_queries"] = len(values)
-        for key in ("ndcg10", "pooled_recall10", "mrr10"):
-            row[key] = (
-                round(float(np.mean([x[key] for x in values])), 5)
-                if values
-                else "pending"
-            )
     raw = pd.DataFrame(samples)
-    raw.to_csv(OUT / "measurements.csv", index=False)
     summary = (
         raw.groupby(["method", "cleaner", "kind"])
         .agg(
@@ -195,22 +167,25 @@ def run(methods=METHODS, *, repeats=3, warmups=2, seed=42):
         )
         .reset_index()
     )
+    publish(
+        {
+            "metadata": metadata,
+            "results": records,
+            "by_type": summary.to_dict("records"),
+        },
+        pool,
+        rankings,
+        human=human,
+    )
+    pd.DataFrame(
+        [(q, a) for q, ids in pool.items() for a in sorted(ids)],
+        columns=["qid", "asin"],
+    ).to_csv(OUT / "pool.csv", index=False)
+    (OUT / "rankings.json").write_text(
+        json.dumps({"|".join(k): v for k, v in rankings.items()})
+    )
+    raw.to_csv(OUT / "measurements.csv", index=False)
     summary.to_csv(OUT / "by_type.csv", index=False)
-    df = pd.DataFrame(records)
-    df.to_csv(OUT / "benchmark.csv", index=False)
-    (OUT / "benchmark.json").write_text(
-        json.dumps(
-            dict(
-                metadata=metadata, results=records, by_type=summary.to_dict("records")
-            ),
-            indent=2,
-        )
-    )
-    table = [" | ".join(df.columns), " | ".join(["---"] * len(df.columns))]
-    table.extend(" | ".join(map(str, row)) for row in df.values)
-    (OUT / "benchmark.md").write_text(
-        "# Warm local retrieval, top 10\n\n" + "\n".join(table) + "\n"
-    )
 
 
 if __name__ == "__main__":
@@ -218,4 +193,7 @@ if __name__ == "__main__":
     cli.add_argument("--repeats", type=int, default=3)
     cli.add_argument("--warmups", type=int, default=2)
     cli.add_argument("--seed", type=int, default=42)
+    cli.add_argument(
+        "--human", action="store_true", help="Use only local human judgments"
+    )
     run(**vars(cli.parse_args()))

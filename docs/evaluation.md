@@ -10,11 +10,26 @@ The original 40 development cases and 10 held-out cases include keyword, semanti
 
 Lexical indexes and Word2Vec include preprocessing in build time. Storage uses protocol 5 pickle size on disk. Never unpickle untrusted files. E5 cost includes recorded batch indexing time and export. Its storage includes Chroma files and the NumPy copy, excluding model download. Hybrid sums its two components. Shared storage should only be counted once in a deployment. Cleaning variants apply to the lexical and Word2Vec experiments. E5 always uses raw text.
 
-## Human assessment
+## AI-assisted development assessment
 
-The pool unions top-ten ASINs across methods and variants for each query. Lexicographic IDs hide retrieval order. In Relevance Labelling, check the exact intent and constraints. Use 0 for wrong or contradictory, 1 for partial matches, 2 for a strong match. Leave uncertain items unlabelled. Use a single writer. Rerun evaluation after saving. Only fully covered pools with a positive grade enter macro means. Empty or all-negative pools have undefined recall and are excluded. Report labelled query counts alongside scores. Pooled recall cannot estimate unobserved products outside the pool.
+The published grades in [judgments.csv](../eval/judgments.csv) were assigned by an AI assistant using listing titles and catalog attributes. No independent human review was performed. The 15 queries were selected for intent coverage before scoring. The pool joins the top ten from each of 11 method and cleaner combinations, deduplicated by query and ASIN. Candidates were reviewed in ASIN order. The 477 pairs comprise 105 strong matches (2), 34 partial matches (1) and 338 misses (0).
 
-NDCG divides discounted gains (2^grade − 1)/log2(rank + 1) by the ideal ordering. Recall divides retrieved positives by pooled positives. MRR averages reciprocal first-positive rank with zero for misses. Every measure truncates at ten.
+| Intent | Query IDs | Grading boundary |
+| --- | --- | --- |
+| Exact | d1, d4, d7 | Require the named product and explicit specifications. A missing brand, unconfirmed cup shape or adapter with limited function can earn partial credit. Conflicting capacities or cable ends score zero. |
+| Semantic | d8, d11, d13 | Assess suitability for keeping drinks warm, blocking noise during sleep or removing fur from furniture. Noise masking is partial. Grooming tools and floor-only robots miss the furniture request. |
+| German | d15, d16, d17, d20 | Require wireless headphones, laptop bags, coffee machines or camera memory cards respectively. Laptop backpacks count. A model kit of an espresso machine scores zero. |
+| Model or capacity | d21, d22 | Require a 512 GB microSD or case for the base iPhone 13. Other capacities and Pro-only cases do not qualify. |
+| Filtered | d27, d32 | Check headphones against price and stars, cables against price and review count. All 46 candidates met their metadata filters. Accessories can still miss the requested product. |
+| Typo | d35 | Interpret *wirless mouse* as wireless mouse. Require evidence of wireless operation. A bundle including one qualifies. |
+
+The default results use the units cleaner. Scores are macro means, so a large pool has the same weight as a small one. Precision divides the count of grades 1 or 2 by ten, counting unfilled slots as misses. MRR uses the reciprocal rank of the first such product, or zero. The README uses `mrr10_all` and `precision10` over all 15 graded queries. For d15 no listing establishes the required wireless headphone capability. Its ideal gain and positive count are zero. The original `ndcg10`, `pooled_recall10` and `mrr10` columns retain the project's positive-pool convention (14 queries). nDCG discounts gain (2^grade − 1) by log2(rank + 1). Recall covers only known positives in the pool. Missing positives elsewhere in the catalog cannot be measured here.
+
+Run `python -m eval.rescore` to reproduce the [aggregate](../eval/development/benchmark.md) and [per-query](../eval/development/quality_by_query.csv) reports from the saved rankings. This preserves the existing latency measurements over 46 cases. The report includes the six impossible intents for timing only. A changed candidate pool requires fresh review. Treat small differences cautiously given the purposive sample, title-only evidence for some products and possible AI grading bias.
+
+## Independent human review
+
+In research mode the lab saves human grades separately in the ignored `.local/human_judgments.csv`. Use a single writer. Assign 0 for wrong, 1 for partial and 2 for a strong match. Leave uncertain pairs open. Run `python -m eval.run_eval --human` to generate local reports using only fully covered human pools. This replaces local development reports. Do not mix the two sources or publish human scores without checking coverage and consent.
 
 ## Agent
 

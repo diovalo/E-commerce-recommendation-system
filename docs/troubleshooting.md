@@ -6,4 +6,4 @@
 - For HTTP 429 wait for the account limit to reset. For 401 check the local key configuration privately. Offline search requires no key.
 - For MCP startup failures check the absolute interpreter path and working directory. Keep stdout reserved for JSON-RPC. Run python -m pytest tests/test_protocols.py.
 - Docker CLI alone cannot run containers. Start the Docker Desktop Linux engine, check docker info, then docker compose config --quiet before building. The bind-mounted .local directory needs the aligned matrix and model files.
-- If charts show pending quality, review eval/development/pool.csv and save real labels. Never substitute automatic scores for human judgments.
+- For the AI-assisted benchmark run `python -m eval.rescore` against the matching saved rankings and pool. For independent human grades follow the [review protocol](evaluation.md#independent-human-review).

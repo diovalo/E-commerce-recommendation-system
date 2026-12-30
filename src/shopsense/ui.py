@@ -4,6 +4,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from eval.rescore import HUMAN
 from eval.run_eval import queries
 
 from .safety import research
@@ -162,7 +163,9 @@ def evaluation():
     )
     st.dataframe(frame, hide_index=True)
     st.caption(
-        "Only fully judged pools with relevant products contribute to quality scores."
+        f"Label source: {frame.label_source.iloc[0]}. "
+        f"Precision and mrr10_all use {frame.graded_queries.iloc[0]} graded queries. "
+        f"Other quality scores use {frame.labelled_queries.iloc[0]} pools with positives."
     )
 
 
@@ -174,8 +177,13 @@ def label():
     if not pool.exists():
         st.info("Build the retrieval pool before labelling.")
         return
-    path = Path("eval/judgments.csv")
-    labels = pd.read_csv(path, dtype={"asin": str})
+    path = HUMAN
+    path.parent.mkdir(exist_ok=True)
+    labels = (
+        pd.read_csv(path, dtype={"asin": str})
+        if path.exists()
+        else pd.DataFrame(columns=["qid", "asin", "grade"])
+    )
     todo = (
         pd.read_csv(pool, dtype={"asin": str})
         .merge(labels, how="left")
